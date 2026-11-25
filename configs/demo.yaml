@@ -1,0 +1,30 @@
+# Demo run on the generated demo dataset: a small random backbone, so nothing needs to be downloaded.
+# It shows the pipeline working end to end. It is NOT a measure of real-world accuracy.
+base: default.yaml
+model:
+  tiny: true
+  full_finetune: true      # the tiny backbone is random, not pretrained: LoRA alone would freeze 92% of it
+  lora_r: 8
+  lora_alpha: 16
+  fingerprint_ch: 16
+  forensic_width: 24       # small trace CNNs (real runs keep 64 / 17)
+  forensic_depth: 6
+  fingerprint_ckpt: runs/demo/fingerprint.pt     # stage 1a output
+  edge_prior_ckpt: runs/demo/edge_prior.pt       # stage 1b output
+  # noiseprint_ckpt stays null: there is no noise-print training script yet (listed as a gap)
+data:
+  train_manifest: data/demo/train.csv
+  val_manifest: data/demo/val.csv
+  crop_sizes: [64, 96]
+  num_workers: 0
+train:
+  epochs: 20
+  batch_size: 8
+  lr: 1.0e-3
+  ema_decay: 0.99          # short runs need a fast-moving average
+  amp: false
+  curriculum: [[0, 1], [8, 2], [14, 3]]   # clean first, then harder degradations
+  out_dir: runs/demo
+infer:
+  tile: 192
+  overlap: 32              # demo images are 128x192, so each is one tile

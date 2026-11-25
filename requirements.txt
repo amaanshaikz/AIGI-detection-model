@@ -1,0 +1,14 @@
+torch>=2.3
+transformers>=4.56   # first release with DINOv3
+peft>=0.12
+numpy
+opencv-python-headless
+pyyaml
+scikit-learn
+diffusers>=0.30      # only for scripts/make_vae_recon.py
+pytest
+datasets
+huggingface_hub
+matplotlib
+scikit-image   # only for scripts/make_demo_data.py
+Pillow

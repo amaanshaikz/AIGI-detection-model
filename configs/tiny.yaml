@@ -1,0 +1,18 @@
+# Small random backbone and tiny crops so everything runs on a CPU in seconds. Tests only.
+base: default.yaml
+model:
+  tiny: true
+  full_finetune: true      # the tiny backbone is random, not pretrained: LoRA alone would freeze 92% of it
+  lora_r: 4
+  lora_alpha: 8
+  fingerprint_ch: 8
+data:
+  crop_sizes: [64, 96]
+  num_workers: 0
+train:
+  epochs: 2
+  batch_size: 2
+  amp: false
+infer:
+  tile: 128
+  overlap: 32

@@ -1,0 +1,52 @@
+# Defaults follow the design doc. Values marked "start" are starting points to tune.
+
+model:
+  backbone: facebook/dinov3-vitb16-pretrain-lvd1689m   # gated: accept the license on Hugging Face first
+  tiny: false              # true = small random ViT, for tests only
+  lora_r: 32               # DINO-MAC
+  lora_alpha: 64           # DINO-MAC
+  drop_path: 0.1           # DINO-MAC
+  fingerprint_ch: 64       # DnCNN output channels (DiffusionPrint)
+  forensic_width: 64       # DnCNN width and depth; keep 64/17 for real runs (checkpoints assume it)
+  forensic_depth: 17
+  fingerprint_ckpt: null   # from scripts/pretrain_fingerprint.py
+  noiseprint_ckpt: null    # your own DnCNN noise print, or converted Noiseprint++ (check license)
+  edge_prior_ckpt: null    # from scripts/pretrain_edge.py
+  score_topk_frac: 0.005   # top 0.5% of mask pixels (start)
+
+data:
+  train_manifest: data/train.csv
+  val_manifest: data/val_heldout.csv      # held-out generators and editors only
+  crop_sizes: [384, 512, 640, 768, 896, 1024]   # native-resolution crops, one size per batch
+  mask_centered_crop_p: 0.5     # center half the crops of edited images on the edit
+  jpeg_grid_align_p: 0.5        # ISPL: align half the crops to the 8x8 JPEG grid
+  vae_alt_p: 0.5                # chance to swap a real image for one of its VAE reconstructions
+  min_fake_pixels: 16           # a crop is "fake" if it holds at least this many fake pixels
+  num_workers: 8
+
+train:
+  epochs: 12
+  batch_size: 32
+  lr: 1.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 1
+  ema_decay: 0.999
+  grad_clip: 1.0
+  amp: true                     # bf16 autocast on CUDA
+  # Degradation curriculum (Ant): from epoch E on, sample each image's level from 1..L.
+  curriculum: [[0, 2], [4, 3], [8, 4]]
+  out_dir: runs/main
+
+loss:
+  focal_gamma: 2.0        # MICV
+  focal_alpha: 0.5        # MICV
+  patch_weight: 1.0
+  mask_weight: 1.0
+  edge_boost: 4.0         # pixel weight = 1 + edge_boost * soft edge target (start)
+  supcon_weight: 0.1      # DINO-MAC "moderate" clustering (start)
+  supcon_temp: 0.1
+
+infer:
+  tile: 1024
+  overlap: 128
+  thresholds: null        # thresholds.json from scripts/calibrate.py

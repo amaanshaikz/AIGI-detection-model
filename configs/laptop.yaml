@@ -1,0 +1,17 @@
+# Laptop run: small DINOv3 backbone (ViT-S/16, 21M), small crops, small data.
+# A CPU-only laptop is fine for the tests but too slow to train; use a GPU for anything real.
+base: default.yaml
+model:
+  backbone: facebook/dinov3-vits16-pretrain-lvd1689m   # gated: accept the license on Hugging Face
+  lora_r: 16
+  lora_alpha: 32
+data:
+  train_manifest: data/laptop/train.csv
+  val_manifest: data/laptop/val_heldout.csv
+  crop_sizes: [256, 320, 384]
+  num_workers: 4
+train:
+  epochs: 10
+  batch_size: 4
+  curriculum: [[0, 2], [5, 3]]   # levels 1-2 first, then 1-3
+  out_dir: runs/laptop
