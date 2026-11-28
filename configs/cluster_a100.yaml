@@ -1,0 +1,14 @@
+# Profile "a100_40gb": a full A100 40 GB (`--gres=gpu:a100:1`). ViT-B/16. Training is single-GPU without gradient
+# checkpointing, so memory = crop size x batch size; 768 px x 16 is estimated to fit (the smoke job checks).
+base: default.yaml
+data:
+  crop_sizes: [384, 512, 640, 768]
+  format_equalize_p: 0.8
+  type_weights: {real: 0.4, full: 0.25, edited: 0.35}   # default mix; cluster/sweep.sbatch can pick a better one
+  source_power: 0.5             # inside a type, soften the pull of the biggest source datasets
+  num_workers: 12
+train:
+  batch_size: 16
+model:
+  use_noiseprint: true      # trained by pretrain_noiseprint.py (same-photo mode: this data has no camera EXIF);
+                            # set false to drop the branch entirely

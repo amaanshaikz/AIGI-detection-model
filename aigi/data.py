@@ -12,6 +12,7 @@ Rules from the design doc, "Training data plan" and "Training procedure":
     - geometric ops hit image, mask and valid map together; degradations hit the image only
 """
 import csv
+from collections import Counter
 import random
 from pathlib import Path
 
@@ -20,7 +21,7 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset, Sampler
 
-from .degrade import degrade
+from .degrade import degrade, jpeg
 MANIFEST_TYPES = ("real", "full", "edited", "trad")  # how a manifest row's mask is built
 
 
@@ -129,6 +130,10 @@ class ForensicDataset(Dataset):
                 img, mask, valid = img[:, ::-1], mask[:, ::-1], valid[:, ::-1]
             k = int(rng.integers(4))
             img, mask, valid = np.rot90(img, k), np.rot90(mask, k), np.rot90(valid, k)
+        if self.train and rng.uniform() < self.d.get("format_equalize_p", 0.0):
+            # Re-encode EVERY class (real and fake) as JPEG at a random quality, so "was it saved as JPEG or PNG"
+            # stops predicting the label (the shortcut audit_bias.py reports on the raw files).
+            img = jpeg(np.ascontiguousarray(img), float(rng.uniform(0.0, 0.4)), rng)
         img = degrade(np.ascontiguousarray(img), level, rng)  # image only; level 1 = untouched
 
         mask = np.ascontiguousarray(mask)
@@ -142,15 +147,47 @@ class ForensicDataset(Dataset):
         }
 
 
+def sample_weights(rows: list[dict], type_weights: dict | None, source_power: float = 0.5) -> list | None:
+    """Per-row sampling weights that give each image type (real / full / edited / trad) its target share of the
+    batches, and inside a type, soften the pull of big source datasets: a row's weight goes as
+    (rows of its source in that type) ** -source_power (0 = as in the data, 1 = every source equal).
+    type_weights None = sample as the data is (no weighting). Types missing from the data are dropped and the
+    remaining shares renormalized."""
+    if not type_weights:
+        return None
+    by_type, by_src = Counter(r["type"] for r in rows), Counter((r["type"], r["method"]) for r in rows)
+    present = {t: float(w) for t, w in type_weights.items() if by_type.get(t) and float(w) > 0}
+    total = sum(present.values())
+    mass = {}  # sum of the raw weights inside each type, to scale each type to its share
+    for (t, src), c in by_src.items():
+        if t in present:
+            mass[t] = mass.get(t, 0.0) + c * c ** -source_power
+    return [present[r["type"]] / total * by_src[(r["type"], r["method"])] ** -source_power / mass[r["type"]]
+            if r["type"] in present else 0.0 for r in rows]
+
+
+def describe_mix(rows: list[dict], weights: list | None) -> str:
+    """Expected share of each type and source in the batches, for the log."""
+    w = weights or [1.0] * len(rows)
+    tot = sum(w)
+    by_t, by_s = Counter(), Counter()
+    for r, x in zip(rows, w):
+        by_t[r["type"]] += x / tot
+        by_s[r["method"]] += x / tot
+    return ("types " + ", ".join(f"{k} {v:.0%}" for k, v in sorted(by_t.items())) + " | sources "
+            + ", ".join(f"{k} {v:.0%}" for k, v in sorted(by_s.items())))
+
+
 class CropBatchSampler(Sampler):
     """Yields batches of (index, crop_size, level): one crop size per batch (dynamic resolution),
     one degradation level per image drawn from 1..max_level (set each epoch by set_epoch)."""
 
     def __init__(self, n: int, batch_size: int, crop_sizes: list, curriculum: list | None = None,
-                 shuffle: bool = True, seed: int = 0):
+                 shuffle: bool = True, seed: int = 0, weights: list | None = None):
         self.n, self.batch_size, self.crop_sizes = n, batch_size, crop_sizes
         self.curriculum = curriculum or [[0, 1]]
         self.shuffle, self.seed, self.epoch = shuffle, seed, 0
+        self.weights = weights  # per-row sampling weights (sample_weights); None = each row once per epoch
 
     def set_epoch(self, epoch: int):
         self.epoch = epoch
@@ -163,9 +200,12 @@ class CropBatchSampler(Sampler):
 
     def __iter__(self):
         r = random.Random(self.seed + self.epoch)
-        order = list(range(self.n))
-        if self.shuffle:
-            r.shuffle(order)
+        if self.weights is not None:  # weighted: n draws with replacement per epoch
+            order = r.choices(range(self.n), weights=self.weights, k=self.n)
+        else:
+            order = list(range(self.n))
+            if self.shuffle:
+                r.shuffle(order)
         top = self.max_level()
         for b in range(len(self)):
             size = r.choice(self.crop_sizes)

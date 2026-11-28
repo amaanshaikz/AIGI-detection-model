@@ -1,0 +1,17 @@
+path,type,mask,alts,method
+../raw/openfake_val/images/openfake_val_00000099.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000003.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000034.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000211.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000283.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000276.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000088.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000178.jpg,real,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000054.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000103.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000057.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000101.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000149.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000292.png,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000240.jpg,full,,,openfake_val
+../raw/openfake_val/images/openfake_val_00000157.jpg,full,,,openfake_val

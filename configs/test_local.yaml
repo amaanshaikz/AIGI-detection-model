@@ -1,0 +1,9 @@
+base: tiny.yaml
+data:
+  format_equalize_p: 0.8
+model:
+  use_noiseprint: true      # trained by pretrain_noiseprint.py (same-photo mode: this data has no camera EXIF);
+                            # set false to drop the branch entirely
+infer:
+  tile: 512
+  overlap: 64

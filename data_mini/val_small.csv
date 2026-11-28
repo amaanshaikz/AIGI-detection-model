@@ -1,0 +1,10 @@
+path,type,mask,alts,method
+../data/raw/sidset_val/images/sidset_val_00000969.png,full,,,sidset_val
+../data/raw/openfake_val/images/openfake_val_00000101.jpg,full,,,openfake_val
+../data/raw/openfake_val/images/openfake_val_00000057.jpg,full,,,openfake_val
+../data/raw/sidset_val/images/sidset_val_00000754.jpg,edited,../data/raw/sidset_val/masks/sidset_val_00000754.png,,sidset_val
+../data/raw/sofake_val/images/sofake_val_00002362.png,edited,../data/raw/sofake_val/masks/sofake_val_00002362.png,,sofake_val
+../data/raw/sofake_val/images/sofake_val_00002443.png,edited,../data/raw/sofake_val/masks/sofake_val_00002443.png,,sofake_val
+../data/raw/sidset_val/images/sidset_val_00000975.jpg,real,,,sidset_val
+../data/raw/openfake_val/images/openfake_val_00000283.jpg,real,,,openfake_val
+../data/raw/openfake_val/images/openfake_val_00000034.jpg,real,,,openfake_val

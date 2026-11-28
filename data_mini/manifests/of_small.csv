@@ -1,0 +1,7 @@
+path,type,mask,alts,method
+../raw/openfake_test/images/openfake_test_00000835.jpg,real,,,openfake_test
+../raw/openfake_test/images/openfake_test_00001326.jpg,real,,,openfake_test
+../raw/openfake_test/images/openfake_test_00000876.jpg,real,,,openfake_test
+../raw/openfake_test/images/openfake_test_00000601.jpg,full,,,openfake_test
+../raw/openfake_test/images/openfake_test_00000131.jpg,full,,,openfake_test
+../raw/openfake_test/images/openfake_test_00000797.png,full,,,openfake_test

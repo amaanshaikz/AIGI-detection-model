@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aigi.config import load_config  # noqa: E402
-from aigi.data import CropBatchSampler, ForensicDataset  # noqa: E402
+from aigi.data import CropBatchSampler, ForensicDataset, describe_mix, sample_weights  # noqa: E402
 from aigi.losses import total_loss  # noqa: E402
 from aigi.model import AIGIModel  # noqa: E402
 
@@ -95,7 +95,9 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     train_set = ForensicDataset(d["train_manifest"], cfg, train=True)
-    sampler = CropBatchSampler(len(train_set), t["batch_size"], d["crop_sizes"], t["curriculum"])
+    weights = sample_weights(train_set.rows, d.get("type_weights"), d.get("source_power", 0.5))
+    print("training mix (expected share of batches):", describe_mix(train_set.rows, weights))
+    sampler = CropBatchSampler(len(train_set), t["batch_size"], d["crop_sizes"], t["curriculum"], weights=weights)
     train_loader = DataLoader(train_set, batch_sampler=sampler, num_workers=d["num_workers"],
                               pin_memory=device.type == "cuda")
     val_set = ForensicDataset(d["val_manifest"], cfg, train=False)

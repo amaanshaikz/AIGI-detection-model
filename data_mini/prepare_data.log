@@ -1,0 +1,100 @@
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/commfor_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_train.csv:all
+sidset_train.csv                               24 rows
+  sofake_train.csv                               24 rows
+  commfor_train.csv                               8 rows
+  openfake_train.csv                             16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv: 72 rows {'real': 24, 'full': 32, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_val.csv:all
+sidset_val.csv                                 24 rows
+  sofake_val.csv                                 16 rows
+  openfake_val.csv                               16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv: 56 rows {'real': 16, 'full': 24, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/audit_bias.py /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv
+metadata-only real-vs-fake AUC: 0.907  (72 images)
+  is_jpeg          single-feature AUC 0.854
+  is_png           single-feature AUC 0.854
+  log_file_size    single-feature AUC 0.635
+  width            single-feature AUC 0.602
+  height           single-feature AUC 0.510
+  aspect           single-feature AUC 0.526
+  bytes_per_pixel  single-feature AUC 0.793
+  jpeg_q_proxy     single-feature AUC 0.794
+WARNING: metadata predicts the label. Equalize format, JPEG quality and size across classes before training.
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/commfor_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_train.csv:all
+sidset_train.csv                               24 rows
+  sofake_train.csv                               24 rows
+  commfor_train.csv                               8 rows
+  openfake_train.csv                             16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv: 72 rows {'real': 24, 'full': 32, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_val.csv:all
+sidset_val.csv                                 24 rows
+  sofake_val.csv                                 16 rows
+  openfake_val.csv                               16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv: 56 rows {'real': 16, 'full': 24, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/audit_bias.py /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv
+metadata-only real-vs-fake AUC: 0.907  (72 images)
+  is_jpeg          single-feature AUC 0.854
+  is_png           single-feature AUC 0.854
+  log_file_size    single-feature AUC 0.635
+  width            single-feature AUC 0.602
+  height           single-feature AUC 0.510
+  aspect           single-feature AUC 0.526
+  bytes_per_pixel  single-feature AUC 0.793
+  jpeg_q_proxy     single-feature AUC 0.794
+WARNING: metadata predicts the label. Equalize format, JPEG quality and size across classes before training.
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/commfor_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_train.csv:all
+sidset_train.csv                               24 rows
+  sofake_train.csv                               24 rows
+  commfor_train.csv                               8 rows
+  openfake_train.csv                             16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv: 72 rows {'real': 24, 'full': 32, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_val.csv:all
+sidset_val.csv                                 24 rows
+  sofake_val.csv                                 16 rows
+  openfake_val.csv                               16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv: 56 rows {'real': 16, 'full': 24, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/audit_bias.py /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv
+metadata-only real-vs-fake AUC: 0.907  (72 images)
+  is_jpeg          single-feature AUC 0.854
+  is_png           single-feature AUC 0.854
+  log_file_size    single-feature AUC 0.635
+  width            single-feature AUC 0.602
+  height           single-feature AUC 0.510
+  aspect           single-feature AUC 0.526
+  bytes_per_pixel  single-feature AUC 0.793
+  jpeg_q_proxy     single-feature AUC 0.794
+WARNING: metadata predicts the label. Equalize format, JPEG quality and size across classes before training.
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/commfor_train.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_train.csv:all
+sidset_train.csv                               24 rows
+  sofake_train.csv                               24 rows
+  commfor_train.csv                               8 rows
+  openfake_train.csv                             16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv: 72 rows {'real': 24, 'full': 32, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/merge_manifests.py --out /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sidset_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/sofake_val.csv:all /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/manifests/openfake_val.csv:all
+sidset_val.csv                                 24 rows
+  sofake_val.csv                                 16 rows
+  openfake_val.csv                               16 rows
+wrote /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/val.csv: 56 rows {'real': 16, 'full': 24, 'edited': 16, 'trad': 0}
+
+$ /Library/Frameworks/Python.framework/Versions/3.11/bin/python3 /Users/amaanshaik/Downloads/aigi-detloc 4/scripts/audit_bias.py /Users/amaanshaik/Downloads/aigi-detloc 4/data_mini/train.csv
+metadata-only real-vs-fake AUC: 0.907  (72 images)
+  is_jpeg          single-feature AUC 0.854
+  is_png           single-feature AUC 0.854
+  log_file_size    single-feature AUC 0.635
+  width            single-feature AUC 0.602
+  height           single-feature AUC 0.510
+  aspect           single-feature AUC 0.526
+  bytes_per_pixel  single-feature AUC 0.793
+  jpeg_q_proxy     single-feature AUC 0.794
+WARNING: metadata predicts the label. Equalize format, JPEG quality and size across classes before training.
+

@@ -46,6 +46,15 @@ python scripts/prepare_data.py run     --preset laptop   # stream from the Hub, 
 Schemas marked UNVERIFIED in `list` were not checked against the real dataset. Nothing here has been run against the
 real Hub datasets (tests use local stand-ins with the documented schemas).
 
+## Running on a cluster
+
+Step-by-step guide for the Mahindra DGX A100 (student account): **[cluster/RUNBOOK.md](cluster/RUNBOOK.md)**.
+
+In short: copy the code and `aigi_data_bundle.tar` (built by `sh scripts/package_data.sh`), then
+`bash cluster/setup_env.sh` on the login node, then `sbatch cluster/smoke.sbatch`, `sbatch cluster/sweep.sbatch`
+(picks the real / generated / edited training mix) and `sbatch cluster/run.sbatch`. The
+jobs pick settings from the GPU memory they get (`configs/cluster_a100*.yaml`). Re-submitting a stopped job resumes it.
+
 ## The three forensic CNNs
 
 The model reads low-level traces through three small CNNs that are trained once and then frozen. Each has its own

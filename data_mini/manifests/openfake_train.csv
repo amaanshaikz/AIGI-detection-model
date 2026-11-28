@@ -1,0 +1,17 @@
+path,type,mask,alts,method
+../raw/openfake_train/images/openfake_train_00001748.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00001671.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00001288.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000400.jpg,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000114.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000305.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000155.png,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000920.jpg,full,,,openfake_train
+../raw/openfake_train/images/openfake_train_00001361.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000865.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000381.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00001026.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000581.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000216.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00001449.jpg,real,,,openfake_train
+../raw/openfake_train/images/openfake_train_00000899.jpg,real,,,openfake_train

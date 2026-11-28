@@ -1,0 +1,74 @@
+{
+  "preset": "laptop",
+  "sources": {
+    "sidset_train": {
+      "status": "cached",
+      "rows": 24
+    },
+    "sidset_val": {
+      "status": "cached",
+      "rows": 24
+    },
+    "sofake_train": {
+      "status": "cached",
+      "rows": 24
+    },
+    "sofake_val": {
+      "status": "cached",
+      "rows": 16
+    },
+    "commfor_train": {
+      "status": "cached",
+      "rows": 8
+    },
+    "openfake_train": {
+      "status": "cached",
+      "rows": 16
+    },
+    "openfake_val": {
+      "status": "cached",
+      "rows": 16
+    },
+    "openfake_test": {
+      "status": "cached",
+      "rows": 16
+    },
+    "sofake_ood_test": {
+      "status": "cached",
+      "rows": 24
+    }
+  },
+  "merged": {
+    "train": {
+      "file": "train.csv",
+      "ok": true,
+      "sources": [
+        "sidset_train",
+        "sofake_train",
+        "commfor_train",
+        "openfake_train"
+      ]
+    },
+    "val": {
+      "file": "val.csv",
+      "ok": true,
+      "sources": [
+        "sidset_val",
+        "sofake_val",
+        "openfake_val"
+      ]
+    }
+  },
+  "test_manifests": [
+    "openfake_test",
+    "sofake_ood_test"
+  ],
+  "audit": [
+    "  width            single-feature AUC 0.602",
+    "  height           single-feature AUC 0.510",
+    "  aspect           single-feature AUC 0.526",
+    "  bytes_per_pixel  single-feature AUC 0.793",
+    "  jpeg_q_proxy     single-feature AUC 0.794",
+    "WARNING: metadata predicts the label. Equalize format, JPEG quality and size across classes before training."
+  ]
+}

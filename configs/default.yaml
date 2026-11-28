@@ -21,6 +21,10 @@ data:
   mask_centered_crop_p: 0.5     # center half the crops of edited images on the edit
   jpeg_grid_align_p: 0.5        # ISPL: align half the crops to the 8x8 JPEG grid
   vae_alt_p: 0.5                # chance to swap a real image for one of its VAE reconstructions
+  format_equalize_p: 0.0        # chance to JPEG re-encode a training crop (any class, quality ~72-100) before the
+                                # degradations: removes the JPEG-vs-PNG shortcut. The cluster configs use 0.8
+  type_weights: null            # training mix by image type, e.g. {real: 0.4, full: 0.25, edited: 0.35}; null = as in the data
+  source_power: 0.5             # with type_weights: 0 = sources as in the data, 1 = every source dataset equal
   min_fake_pixels: 16           # a crop is "fake" if it holds at least this many fake pixels
   num_workers: 8
 

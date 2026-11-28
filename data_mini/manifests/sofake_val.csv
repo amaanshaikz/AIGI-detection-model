@@ -1,0 +1,17 @@
+path,type,mask,alts,method
+../raw/sofake_val/images/sofake_val_00002362.png,edited,../raw/sofake_val/masks/sofake_val_00002362.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00002629.png,edited,../raw/sofake_val/masks/sofake_val_00002629.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00000716.png,edited,../raw/sofake_val/masks/sofake_val_00000716.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00002443.png,edited,../raw/sofake_val/masks/sofake_val_00002443.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00002076.png,edited,../raw/sofake_val/masks/sofake_val_00002076.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00000160.png,edited,../raw/sofake_val/masks/sofake_val_00000160.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00001206.png,edited,../raw/sofake_val/masks/sofake_val_00001206.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00000333.png,edited,../raw/sofake_val/masks/sofake_val_00000333.png,,sofake_val
+../raw/sofake_val/images/sofake_val_00002838.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00000103.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00000864.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00001663.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00001447.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00002363.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00000531.png,full,,,sofake_val
+../raw/sofake_val/images/sofake_val_00001201.png,full,,,sofake_val

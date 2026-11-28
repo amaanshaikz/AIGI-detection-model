@@ -1,0 +1,18 @@
+# Profile "a100_10gb": a 10 GB MIG slice (a100_2g.10gb). Small ViT-S/16 backbone (21M) and small crops: weaker than
+# ViT-B, but trainable. 5 GB slices (a100_1g.5gb) are too small for this model.
+base: laptop.yaml
+data:
+  train_manifest: data/train.csv
+  val_manifest: data/val.csv
+  crop_sizes: [256, 320, 384]
+  format_equalize_p: 0.8
+  type_weights: {real: 0.4, full: 0.25, edited: 0.35}   # default mix; cluster/sweep.sbatch can pick a better one
+  source_power: 0.5             # inside a type, soften the pull of the biggest source datasets
+  num_workers: 12
+train:
+  batch_size: 8
+  epochs: 16
+  curriculum: [[0, 2], [5, 3], [11, 4]]
+model:
+  use_noiseprint: true      # trained by pretrain_noiseprint.py (same-photo mode: this data has no camera EXIF);
+                            # set false to drop the branch entirely

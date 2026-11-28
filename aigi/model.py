@@ -147,23 +147,28 @@ class AIGIModel(nn.Module):
         # Frozen forensic stream (weights come from scripts/pretrain_*.py or released checkpoints).
         width, depth = m.get("forensic_width", 64), m.get("forensic_depth", 17)  # smaller only for demos
         self.fingerprint = DnCNN(out_channels=m["fingerprint_ch"], width=width, depth=depth)
-        self.noiseprint = DnCNN(out_channels=1, width=width, depth=depth)
+        # model.use_noiseprint: false drops the camera noise-print branch entirely (no untrained network in the path).
+        self.use_noiseprint = m.get("use_noiseprint", True)
+        self.noiseprint = DnCNN(out_channels=1, width=width, depth=depth) if self.use_noiseprint else None
         self.edge_prior = EdgePrior()
         for name, path in (("fingerprint", m.get("fingerprint_ckpt")), ("noiseprint", m.get("noiseprint_ckpt")),
                            ("edge_prior", m.get("edge_prior_ckpt"))):
-            if path:
+            if path and getattr(self, name) is not None:
                 getattr(self, name).load_state_dict(torch.load(path, map_location="cpu"))
-        for module in (self.fingerprint, self.noiseprint, self.edge_prior):
+        for module in self.frozen_modules():
             module.requires_grad_(False)
 
-        self.fusion = ForensicFusion(m["fingerprint_ch"] + 1, dim)
+        self.fusion = ForensicFusion(m["fingerprint_ch"] + int(self.use_noiseprint), dim)
         self.mac_head = MACHead(dim, reg)
         self.coarse_head = nn.Sequential(nn.Conv2d(dim, 256, 3, padding=1), nn.GELU(), nn.Conv2d(256, 1, 1))
         self.refine_head = RefineHead(m["fingerprint_ch"])
 
+    def frozen_modules(self):
+        return [mod for mod in (self.fingerprint, self.noiseprint, self.edge_prior) if mod is not None]
+
     def train(self, mode: bool = True):
         super().train(mode)
-        for module in (self.fingerprint, self.noiseprint, self.edge_prior):
+        for module in self.frozen_modules():
             module.eval()  # frozen extractors keep BatchNorm statistics fixed
         return self
 
@@ -171,9 +176,9 @@ class AIGIModel(nn.Module):
         cls, reg, patch = self.backbone(x)
         with torch.no_grad():
             fp = self.fingerprint(x)
-            npr = self.noiseprint(x)
+            forensic = torch.cat([fp, self.noiseprint(x)], dim=1) if self.use_noiseprint else fp
             edge = self.edge_prior(x)
-        fused = self.fusion(patch, torch.cat([fp, npr], dim=1))
+        fused = self.fusion(patch, forensic)
 
         # Detection: the MAC head reads [CLS ; registers ; mean of the fused patch tokens].
         mac_feat = MACHead.features(cls, reg, fused)

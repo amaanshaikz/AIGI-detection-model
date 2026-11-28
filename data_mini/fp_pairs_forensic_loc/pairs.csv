@@ -1,0 +1,15 @@
+a,b,mask,category,generator
+0000000_a.png,0000000_b.png,,real,real
+0000001_a.png,0000001_b.png,,real,real
+0000002_a.png,0000002_b.png,,real,real
+0000003_a.png,0000003_b.png,,real,real
+0000004_a.png,0000004_b.png,,real,real
+0000005_a.png,0000005_b.png,,real,real
+0000006_a.png,0000006_b.png,,gen,commfor_train
+0000007_a.png,0000007_b.png,,gen,sidset_train
+0000008_a.png,0000008_b.png,,gen,sofake_train
+0000009_a.png,0000009_b.png,,gen,sofake_train
+0000010_a.png,0000010_b.png,,gen,sofake_train
+0000011_a.png,0000011_b.png,,gen,commfor_train
+0000012_a.png,0000012_b.png,0000012_m.png,gen,sidset_train
+0000012_a.png,0000012_b.png,0000012_m.png,real,real

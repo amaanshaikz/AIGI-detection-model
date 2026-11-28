@@ -1,0 +1,13 @@
+# Profile "a100_20gb": a 20 GB MIG slice (a100_3g.20gb / a100_4g.20gb). ViT-B/16, smaller crops and batch.
+base: default.yaml
+data:
+  crop_sizes: [384, 512, 640]
+  format_equalize_p: 0.8
+  type_weights: {real: 0.4, full: 0.25, edited: 0.35}   # default mix; cluster/sweep.sbatch can pick a better one
+  source_power: 0.5             # inside a type, soften the pull of the biggest source datasets
+  num_workers: 12
+train:
+  batch_size: 8
+model:
+  use_noiseprint: true      # trained by pretrain_noiseprint.py (same-photo mode: this data has no camera EXIF);
+                            # set false to drop the branch entirely

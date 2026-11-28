@@ -72,9 +72,9 @@ HF = [
          image_col="image", label_col="label", label_map="real=real,fake=full", license="CC-BY-SA-4.0",
          schema="in-the-wild test set; label column assumed to match the core config"),
     dict(id="sofake_ood_test", role="test", dataset="saberzl/So-Fake-OOD", split="test_image", image_col="image",
-         label_col="label", mask_col="mask", label_map="real=real,full_synthetic=full,tampered=edited",
+         label_col="label", mask_col="mask", label_map="REAL=real,FULL_SYNTHETIC=full,TAMPERED=edited",
          optional=True, license="see the dataset card",
-         schema="split is test_image (not test); columns assumed to match So-Fake-Set"),
+         schema="split is test_image (not test); labels are upper-case REAL/FULL_SYNTHETIC/TAMPERED (checked on a real shard)"),
     dict(id="opensdi_train", role="train", dataset="nebula/OpenSDI_train", split="train", image_col="image",
          label_col="label", mask_col="mask", label_map="0=real,1=edited", optional=True, license="CC BY-SA 4.0",
          schema="UNVERIFIED: the dataset card lists no columns; run `inspect opensdi_train`"),
@@ -276,7 +276,11 @@ def cmd_run(a):
         if "train" in merged and a.with_vae:
             print("\nmaking VAE copies of the real images (needs diffusers and the VAE weights from the Hub) ...")
             ok, tail = run_cmd([sys.executable, SCRIPTS / "make_vae_recon.py", "--manifest", out / "train.csv", "--out-dir",
-                                out / "vae_recon", "--out-manifest", out / "train_alts.csv", "--vaes", "sd15", "sdxl"], log)
+                                out / "vae_recon", "--out-manifest", out / "train_alts.csv", "--vaes", "sd15", "sdxl",
+                                # laptop crops are <=384 px, so a 512 px center crop is enough and ~4x faster
+                                "--max-side", a.vae_max_side if a.vae_max_side is not None
+                                else "512" if a.preset == "laptop" else "1024",
+                                "--max-real", a.vae_max_real or 0], log)
             print("  " + ("done" if ok else "FAILED: " + " | ".join(tail[-2:])))
             merged["train"]["vae_copies"] = ok
 
@@ -324,6 +328,9 @@ def main():
     r.add_argument("--base-config", help="config the generated one builds on (default laptop.yaml / default.yaml)")
     r.add_argument("--config-out", help="where to write the training config (default configs/real_<preset>.yaml)")
     r.add_argument("--with-vae", action="store_true", help="also make VAE reconstructions of the real images (needs diffusers)")
+    r.add_argument("--vae-max-side", type=int, help="center-crop images above this size for the VAE copies "
+                   "(0 = full size; default 512 for laptop, 1024 otherwise)")
+    r.add_argument("--vae-max-real", type=int, help="VAE copies for at most this many real images (saves disk)")
     r.add_argument("--override", nargs="+", metavar="ID=PATH", help="read a source from a local folder (tests, mirrors)")
     a = ap.parse_args()
     {"list": cmd_list, "inspect": cmd_inspect, "run": cmd_run}[a.cmd](a)

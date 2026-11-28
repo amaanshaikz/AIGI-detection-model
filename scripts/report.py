@@ -36,8 +36,11 @@ KINDS = ("real", "full", "edited", "trad")  # ground-truth kinds in a manifest, 
 LEVEL_NAMES = {1: "clean", 2: "mild", 3: "moderate", 4: "heavy"}
 
 
-def evaluate(model, cfg, rows, methods, th, level, device):
-    out = []
+def evaluate(model, cfg, rows, methods, th, level, device, keep_images=True):
+    """Per-image results. Metrics are computed here, so full-size images and masks are kept only for the gallery
+    candidates (the first image of each type+method), not for every image: a test set of large photos would
+    otherwise need tens of GB of RAM."""
+    out, kept = [], set()
     for i, row in enumerate(rows):
         img = load_rgb(row["path"])
         gt = load_mask(row, img.shape[:2])
@@ -45,7 +48,17 @@ def evaluate(model, cfg, rows, methods, th, level, device):
             img = degrade(img, level, np.random.default_rng(i))
         pred = predict(model, img, cfg, device)
         dec = decide(pred, th)
-        out.append({"img": img, "gt": gt, "pred": pred, "dec": dec, "row": row, "method": methods[i]})
+        r = {"row": row, "method": methods[i], "dec": {"fake": dec["fake"], "score": dec["score"]},
+             "pred": {k: v for k, v in pred.items() if k != "mask"}}
+        if row["type"] in ("edited", "trad"):
+            r["f1"], r["iou"] = f1_iou(pred["mask"], gt, th["mask"])
+        if row["type"] == "real":
+            r["fp_frac"] = float((pred["mask"] >= th["mask"]).mean())
+        key = (row["type"], methods[i])
+        if keep_images and key not in kept:
+            kept.add(key)
+            r.update(img=img, gt=gt, dec=dec, pred=pred)
+        out.append(r)
     return out
 
 
@@ -56,20 +69,33 @@ def f1_iou(prob, gt, thr):
     return 2 * tp / (pred.sum() + gt.sum() + 1e-9), tp / ((pred | gt).sum() + 1e-9)
 
 
+def by_format(res, labels, scores):
+    """Shortcut check: detection AUC inside each file format. If the overall AUC is high but the AUC among only
+    JPEGs (or only PNGs) is much lower, the model is reading the file format, not the image."""
+    fmts = np.array([Path(r["row"]["path"]).suffix.lower().replace(".jpeg", ".jpg") for r in res])
+    out = {}
+    for f in sorted(set(fmts)):
+        sel = fmts == f
+        y = labels[sel]
+        out[f] = {"n": int(sel.sum()), "n_fake": int(y.sum()),
+                  "auc": float(roc_auc_score(y, scores[sel])) if 0 < y.sum() < len(y) else None}
+    return out
+
+
 def summarize(res, th):
     labels = np.array([r["row"]["type"] != "real" for r in res]).astype(int)
     scores = np.array([r["pred"]["score"] for r in res])
     flagged = np.array([r["dec"]["fake"] for r in res])
     real = labels == 0
-    partial = [r for r in res if r["row"]["type"] in ("edited", "trad")]
-    f1s, ious = zip(*[f1_iou(r["pred"]["mask"], r["gt"], th["mask"]) for r in partial]) if partial else ([], [])
+    partial = [r for r in res if "f1" in r]
+    f1s, ious = [r["f1"] for r in partial], [r["iou"] for r in partial]
     by_method = {}
     for r in res:
         d = by_method.setdefault(r["method"], {"type": r["row"]["type"], "n": 0, "flagged": 0, "f1": []})
         d["n"] += 1
         d["flagged"] += int(r["dec"]["fake"])
         if r["row"]["type"] in ("edited", "trad"):
-            d["f1"].append(f1_iou(r["pred"]["mask"], r["gt"], th["mask"])[0])
+            d["f1"].append(r["f1"])
     return {
         "n": len(res),
         "auc": float(roc_auc_score(labels, scores)) if 0 < labels.sum() < len(labels) else None,
@@ -78,8 +104,9 @@ def summarize(res, th):
         "false_alarm_rate": float(flagged[real].mean()),
         "mask_f1": float(np.mean(f1s)) if f1s else None,
         "mask_iou": float(np.mean(ious)) if ious else None,
-        "false_pixel_fraction_on_real": float(np.mean([(r["pred"]["mask"] >= th["mask"]).mean()
-                                                       for r in res if r["row"]["type"] == "real"])),
+        "false_pixel_fraction_on_real": float(np.mean([r["fp_frac"] for r in res if "fp_frac" in r]))
+        if any("fp_frac" in r for r in res) else None,
+        "by_format": by_format(res, labels, scores),
         "by_method": {m: {"type": d["type"], "n": d["n"], "flagged": d["flagged"] / d["n"],
                           "mask_f1": float(np.mean(d["f1"])) if d["f1"] else None} for m, d in by_method.items()},
     }
@@ -90,7 +117,7 @@ def gallery(res, th, path, per_type=2):
     for t in KINDS:  # first examples of each kind, taking different methods where possible
         seen, chosen = set(), []
         for r in res:
-            if r["row"]["type"] == t and r["method"] not in seen and len(chosen) < per_type:
+            if "img" in r and r["row"]["type"] == t and r["method"] not in seen and len(chosen) < per_type:
                 seen.add(r["method"])
                 chosen.append(r)
         picks += chosen
@@ -166,7 +193,7 @@ def main():
     per_level, clean = {}, None
     for level in [1] + list(args.levels):
         print(f"evaluating {LEVEL_NAMES[level]} ({len(rows)} images)...")
-        res = evaluate(model, cfg, rows, methods, th, level, device)
+        res = evaluate(model, cfg, rows, methods, th, level, device, keep_images=level == 1)
         per_level[level] = summarize(res, th)
         if level == 1:
             clean = res
@@ -182,6 +209,8 @@ def main():
     level_rows = [[LEVEL_NAMES[l], f"{per_level[l]['auc']:.3f}", pct(per_level[l]["balanced_acc"]),
                    pct(per_level[l]["false_alarm_rate"]), pct(per_level[l]["mask_f1"])] for l in sorted(per_level)]
     note = f'<p class="note">{html.escape(args.note)}</p>' if args.note else ""
+    fmt_rows = [[f, d["n"], d["n_fake"], f"{d['auc']:.3f}" if d["auc"] is not None else "n/a (one class)"]
+                for f, d in s["by_format"].items()]
     page = f"""<!doctype html><meta charset="utf-8"><title>{html.escape(args.title)}</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:980px;margin:2em auto;padding:0 1em;color:#222}}
 table{{border-collapse:collapse;margin:.6em 0}}td,th{{border:1px solid #ccc;padding:4px 10px;text-align:left}}
@@ -205,11 +234,15 @@ the detection rate. Mask F1 is the overlap between the predicted and true region
 <h2>3. Robustness</h2><p>The same test images after progressively heavier degradations.</p>
 {table(["degradation", "AUC", "balanced accuracy", "false alarms", "mask F1"], level_rows)}
 <img src="robustness.png" width="520">
-<h2>4. How to reproduce</h2><pre>python scripts/calibrate.py --ckpt {html.escape(args.ckpt)} --manifest VALIDATION.csv
+<h2>4. Shortcut check: AUC inside each file format</h2>
+<p>If the overall AUC is much higher than the AUC among images of one format, the model partly reads the file format
+(JPEG vs PNG) instead of the image. Close numbers mean it does not.</p>
+{table(["format", "images", "of which fake", "AUC within format"], fmt_rows)}
+<h2>5. How to reproduce</h2><pre>python scripts/calibrate.py --ckpt {html.escape(args.ckpt)} --manifest VALIDATION.csv
 python scripts/report.py --ckpt {html.escape(args.ckpt)} --manifest {html.escape(args.manifest)} --out {html.escape(args.out)}</pre>"""
     (out / "report.html").write_text(page)
     print(f"wrote {out / 'report.html'}")
-    print(json.dumps({k: s[k] for k in ("auc", "balanced_acc", "false_alarm_rate", "mask_f1")}, indent=2))
+    print(json.dumps({k: s[k] for k in ("auc", "balanced_acc", "false_alarm_rate", "mask_f1", "by_format")}, indent=2))
 
 
 if __name__ == "__main__":
