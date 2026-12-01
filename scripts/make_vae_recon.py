@@ -97,7 +97,7 @@ def main():
             r["alts"] = ";".join(alts)
         del vae
 
-    fields = ["path", "type", "mask", "alts"]
+    fields = ["path", "type", "mask", "alts", "method"]  # keep the source column: weighted sampling needs it
     with open(args.out_manifest, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()

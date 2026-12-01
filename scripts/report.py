@@ -91,7 +91,7 @@ def summarize(res, th):
     f1s, ious = [r["f1"] for r in partial], [r["iou"] for r in partial]
     by_method = {}
     for r in res:
-        d = by_method.setdefault(r["method"], {"type": r["row"]["type"], "n": 0, "flagged": 0, "f1": []})
+        d = by_method.setdefault(f'{r["method"]} / {r["row"]["type"]}', {"type": r["row"]["type"], "n": 0, "flagged": 0, "f1": []})
         d["n"] += 1
         d["flagged"] += int(r["dec"]["fake"])
         if r["row"]["type"] in ("edited", "trad"):

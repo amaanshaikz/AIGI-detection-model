@@ -8,3 +8,4 @@ __pycache__/
 .pytest_cache/
 aigi_data_bundle.tar
 data_mini/
+data_test/
